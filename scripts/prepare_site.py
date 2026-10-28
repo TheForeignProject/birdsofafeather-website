@@ -7,8 +7,8 @@ import shutil
 import sys
 
 
-RESOURCES = "birds website.hyperesources"
-HYPE_SCRIPT = "birdswebsite_hype_generated_script.js"
+RESOURCES = "birds web_3.hyperesources"
+HYPE_SCRIPT = "birdsweb3_hype_generated_script.js"
 ICONS = ("favicon.png", "favicon.ico", "apple-touch-icon.png")
 STATIC_FILES = ("robots.txt", "sitemap.xml", "social-image.jpg")
 ROUTER_SCRIPT = "hype-hash-router.js"

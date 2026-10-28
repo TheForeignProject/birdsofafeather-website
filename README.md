@@ -2,9 +2,9 @@
 
 This is the production repository for the Birds of a Feather website at [birdsofafeather.com.sg](https://birdsofafeather.com.sg/). The site is a static Tumult Hype export. A Python standard-library script prepares it for publication; no application build or package installation is needed.
 
-Pushes to `main` automatically deploy the website to GitHub Pages through [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml). The workflow runs the publishing tests, then [`scripts/prepare_site.py`](scripts/prepare_site.py). Only the prepared `_site/` directory is published: the branded `index.html`, unchanged `birds website.hyperesources/`, production hash router, icons, social image, `robots.txt` and `sitemap.xml`.
+Pushes to `main` automatically deploy the website to GitHub Pages through [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml). The workflow runs the publishing tests, then [`scripts/prepare_site.py`](scripts/prepare_site.py). Only the prepared `_site/` directory is published: the branded `index.html`, unchanged `birds web_3.hyperesources/`, production hash router, icons, social image, `robots.txt` and `sitemap.xml`.
 
-For a future designer export, replace `index.html` and the entire `birds website.hyperesources/` directory with the new export, run the local checks below, review the changes, and commit them to `main`. Preserve the generated directory name and structure exactly, including its space: the HTML and Hype scripts refer to those paths. Keep `site/`, `scripts/`, `tests/` and the deployment workflow. A local designer-sync skill may assist with this update; it is maintained outside the published repository.
+For a future designer export, replace `index.html` and the entire `birds web_3.hyperesources/` directory with the new export, run the local checks below, review the changes, and commit them to `main`. Preserve the generated directory name and structure exactly, including its space: the HTML and Hype scripts refer to those paths. Keep `site/`, `scripts/`, `tests/` and the deployment workflow. A local designer-sync skill may assist with this update; it is maintained outside the published repository.
 
 ## Production branding
 

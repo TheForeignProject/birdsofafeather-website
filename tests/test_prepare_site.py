@@ -11,8 +11,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "prepare_site.py"
-RESOURCES = "birds website.hyperesources"
-HYPE_SCRIPT = "birdswebsite_hype_generated_script.js"
+RESOURCES = "birds web_3.hyperesources"
+HYPE_SCRIPT = "birdsweb3_hype_generated_script.js"
 
 
 class HeadTags(HTMLParser):
@@ -43,8 +43,8 @@ class PrepareSiteTests(unittest.TestCase):
             b'<script>const note = \'<meta name="description" content="keep script">\';</script>'
             b'<script>window.addEventListener("popstate", function () { designerHistory(); });</script>'
             b'<!-- <link rel="icon" href="keep-comment.png"> -->'
-            b'</head>\r\n<body><script src="birds%20website.hyperesources/'
-            b'birdswebsite_hype_generated_script.js?97637"></script>'
+            b'</head>\r\n<body><script src="birds%20web_3.hyperesources/'
+            b'birdsweb3_hype_generated_script.js?97637"></script>'
             b'<p>Caf\xc3\xa9</p></body></html>\r\n'
         )
         (self.source / "index.html").write_bytes(self.original)
