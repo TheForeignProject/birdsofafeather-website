@@ -122,6 +122,23 @@ class PrepareSiteTests(unittest.TestCase):
         self.assertLess(router_position, published.index(HYPE_SCRIPT))
         self.assertEqual((self.output / "hype-hash-router.js").read_bytes(), self.router)
 
+    def test_designer_history_defers_to_active_production_router(self):
+        legacy = (
+            b"<script>window.addEventListener('popstate', function(e) {\n"
+            b"  var doc = HYPE.documents[Object.keys(HYPE.documents)[0]];\n"
+            b"  if (doc) doc.showSceneNamed('mainmenu');\n"
+            b"});</script>"
+        )
+        published = self.publish_with_extra_head(legacy)
+        self.assertIn(
+            "window.addEventListener('popstate', function(e) {\n"
+            "  if (window.__productionHypeHashRouter) return;\n"
+            "  var doc = HYPE.documents[Object.keys(HYPE.documents)[0]];",
+            published,
+        )
+        self.assertIn('window.addEventListener("popstate", function () { designerHistory(); });', published)
+        self.assertIn(legacy, (self.source / "index.html").read_bytes())
+
     def test_missing_router_preserves_entire_previous_output(self):
         self.prepare(self.source)
         (self.output / "preview-marker.txt").write_bytes(b"previous preview")

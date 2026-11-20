@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import re
 import shutil
 import sys
 
@@ -15,6 +16,12 @@ ROUTER_SCRIPT = "hype-hash-router.js"
 ROUTER_HEAD = (
     '<script src="hype-hash-router.js" '
     'data-hype-route-aliases=\'{"menu":"mainmenu","ourstory":"our story","story":"our story"}\'></script>'
+)
+
+LEGACY_HISTORY_HANDLER = re.compile(
+    r'''^[ \t]*window\.addEventListener\((['"])popstate\1,\s*function\s*\(e\)\s*\{'''
+    r"(?P<newline>\r?\n)(?P<indent>[ \t]*)(?=var doc = HYPE\.documents\[Object\.keys\(HYPE\.documents\)\[0\]\];)",
+    re.MULTILINE,
 )
 
 
@@ -72,7 +79,7 @@ def contains_entity(node):
 
 
 def brand_head(html, template):
-    """Replace controlled head metadata while retaining all other text verbatim."""
+    """Apply production metadata and coordinate Hype history in the published head."""
     tags = HeadTags(html)
     heads = [tag for tag in tags.starts if tag[0] == "head"]
     head_ends = [tag for tag in tags.ends if tag[0] == "head"]
@@ -86,7 +93,7 @@ def brand_head(html, template):
     if (len(titles) != 1 or len(title_ends) != 1
             or not begin <= titles[0][1] < titles[0][2] <= title_ends[0][1] < title_ends[0][2] <= end):
         raise ValueError("Expected exactly one complete <title> in the Hype export head")
-    removed = [(titles[0][1], title_ends[0][2])]
+    edits = [(titles[0][1], title_ends[0][2], "")]
     for tag, start, finish, attrs in tags.starts:
         if not begin <= start < finish <= end:
             continue
@@ -94,14 +101,21 @@ def brand_head(html, template):
             keys = ((attrs.get(key) or "").strip().lower() for key in ("name", "property"))
             if any(key in {"description", "apple-mobile-web-app-title"}
                    or key.startswith(("og:", "twitter:")) for key in keys):
-                removed.append((start, finish))
+                edits.append((start, finish, ""))
         elif tag == "link":
             rel = set((attrs.get("rel") or "").lower().split())
             if rel & {"canonical", "icon", "mask-icon", "apple-touch-icon", "apple-touch-icon-precomposed"}:
-                removed.append((start, finish))
+                edits.append((start, finish, ""))
     for start, finish, attrs, content in tags.scripts:
         if not begin <= start < finish <= end:
             continue
+        legacy = LEGACY_HISTORY_HANDLER.search(content)
+        if legacy:
+            # Chromium fires popstate during Hype's location.hash assignment.
+            # Let the active router wait for the designer's own crossfade.
+            offset = html.index(content, start, finish) + legacy.end()
+            guard = "if (window.__productionHypeHashRouter) return;"
+            edits.append((offset, offset, guard + legacy["newline"] + legacy["indent"]))
         if (attrs.get("type") or "").split(";", 1)[0].strip().lower() != "application/ld+json":
             continue
         data = json.loads(content)
@@ -109,12 +123,12 @@ def brand_head(html, template):
             continue
         simple_website = is_website(data) and data["@type"] in ("WebSite", ["WebSite"]) and "@graph" not in data
         if simple_website and not any(contains_entity(value) for key, value in data.items() if key != "@type"):
-            removed.append((start, finish))
+            edits.append((start, finish, ""))
         else:
             raise ValueError("Existing WebSite in mixed JSON-LD: merge it into site/seo-head.html before publishing")
     content = html[begin:end]
-    for start, finish in sorted(removed, reverse=True):
-        content = content[:start - begin] + content[finish - begin:]
+    for start, finish, replacement in sorted(edits, reverse=True):
+        content = content[:start - begin] + replacement + content[finish - begin:]
     return html[:begin] + content + "\n" + template.rstrip() + "\n" + html[end:]
 
 
